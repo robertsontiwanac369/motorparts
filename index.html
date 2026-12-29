@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e293b" />
+  <title>MotoParts POS — Offline Motor Parts & Accessories System</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e293b'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%232563eb' stroke-width='6' stroke-dasharray='8 5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ea580c'/%3E%3C/svg%3E" />
+  <style>
+    /* =========================================================
+       1. DESIGN SYSTEM & BASE RESET
+       ========================================================= */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-sidebar: #1e293b;
+      --bg-sidebar-hover: #334155;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-orange: #ea580c;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      font-size: 11.5pt;
+      background: var(--bg-app);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; border: none; border-radius: 7px; transition: 0.15s ease; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text-main);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    label { display: block; font-size: 10pt; font-weight: 600; margin-bottom: 4px; color: #334155; }
+
+    .hidden { display: none !important; }
+    .flex { display: flex; align-items: center; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .text-right { text-align: right; }
+    .text-muted { color: var(--text-muted); font-size: 10pt; }
+    .fw-bold { font-weight: 700; }
+
+    /* Buttons */
+    .btn { padding: 8px 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text-main); }
+    .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+    .btn-sm { padding: 5px 10px; font-size: 9.8pt; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 9pt;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+    .badge-amber { background: var(--warning-bg); color: var(--warning); }
+    .badge-red { background: var(--danger-bg); color: var(--danger); }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 16px;
+    }
+    .table-wrap { overflow-x: auto; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 10.2pt; }
+    th, td { padding: 10px 11px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
+    tr.row-low td { background: #fffbeb; }
+    tr.row-out td { background: #fef2f2; }
+
+    /* =========================================================
+       2. LOGIN SCREEN
+       ========================================================= */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1e3a8a 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .login-logo {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: var(--bg-sidebar);
+      display: grid; place-items: center;
+      color: #fff; font-weight: 800; font-size: 18px;
+      border-bottom: 3px solid var(--accent-orange);
+    }
+    .login-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 10pt;
+      margin-bottom: 12px;
+    }
+    .login-hints {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 9.5pt;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* =========================================================
+       3. APP SHELL (HEADER + SIDEBAR + MAIN)
+       ========================================================= */
+    #app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar {
+      height: 58px;
+      background: var(--bg-sidebar);
+      color: #fff;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .brand-title { font-weight: 800; font-size: 13pt; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 9pt; color: #94a3b8; }
+    .user-chip {
+      background: rgba(255,255,255,0.1);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 9.8pt;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .app-body { display: flex; flex: 1; }
+    .sidebar {
+      width: 230px;
+      background: var(--bg-sidebar);
+      color: #cbd5e1;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 10.5pt;
+    }
+    .nav-btn:hover { background: var(--bg-sidebar-hover); color: #fff; }
+    .nav-btn.active { background: var(--accent); color: #fff; }
+    .main-content { flex: 1; padding: 18px; min-width: 0; }
+
+    /* Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--accent);
+    }
+    .kpi-card.green { border-left-color: var(--success); }
+    .kpi-card.orange { border-left-color: var(--accent-orange); }
+    .kpi-label { font-size: 9.8pt; color: var(--text-muted); font-weight: 600; }
+    .kpi-value { font-size: 20pt; font-weight: 800; margin-top: 4px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .toolbar > input, .toolbar > select { width: auto; min-width: 180px; flex: 1; }
+
+    /* =========================================================
+       4. CASHIER POS LAYOUT
+       ========================================================= */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 9.3pt;
+      font-weight: 600;
+    }
+    .pill.active { background: var(--accent); color: #fff; }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 11px;
+      max-height: calc(100vh - 230px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .part-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: 0.15s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .part-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(37,99,235,0.12);
+    }
+    .part-name { font-weight: 700; font-size: 10.5pt; line-height: 1.25; }
+    .part-meta { font-size: 9pt; color: var(--text-muted); }
+    .part-price { font-size: 12.5pt; font-weight: 800; color: var(--accent); margin-top: auto; }
+
+    .cart-panel { position: sticky; top: 74px; }
+    .cart-items {
+      max-height: 290px;
+      overflow-y: auto;
+      margin: 10px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 2px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 10pt;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 5px; }
+    .qty-btn {
+      width: 26px; height: 26px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      font-weight: 800;
+      display: grid; place-items: center;
+    }
+    .qty-btn:hover { background: #cbd5e1; }
+    .quick-cash {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .quick-cash button {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 6px 4px;
+      font-size: 9.2pt;
+      font-weight: 700;
+    }
+    .quick-cash button:hover { background: #dbeafe; }
+    .total-box {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .total-box .amt { font-size: 17pt; font-weight: 800; color: #38bdf8; }
+    .change-box {
+      background: var(--success-bg);
+      color: var(--success);
+      padding: 9px 12px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 12pt;
+      margin-bottom: 10px;
+    }
+    .change-box.short { background: var(--danger-bg); color: var(--danger); }
+
+    /* =========================================================
+       5. MODAL
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .modal h2 { color: var(--success); margin-bottom: 6px; }
+    .modal-change {
+      font-size: 26pt;
+      font-weight: 800;
+      color: var(--text-main);
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+
+    /* =========================================================
+       6. DEDICATED 58MM THERMAL RECEIPT PRINT STYLING
+       ========================================================= */
+    #print-receipt { display: none; }
+
+    @media print {
+      @page { size: 58mm auto; margin: 0; }
+      html, body {
+        width: 58mm;
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #login-screen, #app-shell, .modal-backdrop { display: none !important; }
+      #print-receipt {
+        display: block !important;
+        width: 58mm;
+        padding: 3mm 2.5mm;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 9.5px;
+        line-height: 1.3;
+        color: #000000 !important;
+        background: #fff !important;
+      }
+      .r-center { text-align: center; }
+      .r-right { text-align: right; }
+      .r-bold { font-weight: 700; }
+      .r-title { font-size: 12px; font-weight: 700; }
+      .r-div { border-top: 1px dashed #000; margin: 5px 0; }
+      .r-row { display: flex; justify-content: space-between; gap: 4px; }
+      .r-item-name { font-weight: 600; }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 980px) {
+      .pos-layout { grid-template-columns: 1fr; }
+      .cart-panel { position: static; }
+      .sidebar { width: 190px; }
+    }
+    @media (max-width: 720px) {
+      .app-body { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 8px; }
+      .nav-btn { white-space: nowrap; width: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================
+       LOGIN SCREEN
+       ======================================================= -->
+  <section id="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo">MP</div>
+        <div>
+          <div style="font-size:15pt;font-weight:800;">MotoParts POS</div>
+          <div class="text-muted">Motor Parts &amp; Accessories System</div>
+        </div>
+      </div>
+
+      <div id="login-error" class="login-error hidden"></div>
+
+      <form id="login-form">
+        <div class="mt-2">
+          <label for="login-username">Username</label>
+          <input id="login-username" type="text" placeholder="Enter username" autocomplete="username" required />
+        </div>
+        <div class="mt-3">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" placeholder="Enter password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary mt-4" style="width:100%;padding:11px;">Sign In</button>
+      </form>
+
+      <div class="login-hints">
+        <div><strong>Default Test Accounts:</strong></div>
+        <div>Admin: <code>admin</code> / <code>admin123</code> (Full access)</div>
+        <div>Cashier: <code>cashier</code> / <code>cashier123</code> (POS Terminal only)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       MAIN APP SHELL
+       ======================================================= -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="brand-title" id="header-store-name">MotoParts &amp; Accessories Shop</div>
+          <div class="brand-sub" id="header-clock">Offline-First POS</div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div class="user-chip">
+          <span id="header-user-name">User</span>
+          <span class="badge badge-blue" id="header-user-role">ROLE</span>
+        </div>
+        <button id="btn-logout" class="btn btn-danger btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar" id="sidebar-nav">
+        <button class="nav-btn admin-only" data-view="inventory">📦 Parts Inventory</button>
+        <button class="nav-btn admin-only" data-view="analytics">📊 Sales Analytics</button>
+        <button class="nav-btn admin-only" data-view="settings">⚙️ Settings &amp; Users</button>
+        <button class="nav-btn" data-view="pos">🛒 Cashier POS</button>
+        <button class="nav-btn cashier-only" data-view="my-shift">🧾 My Shift Sales</button>
+      </aside>
+
+      <main class="main-content">
+
+        <!-- VIEW: ADMIN INVENTORY -->
+        <section id="view-inventory" class="view-section hidden">
+          <div class="card">
+            <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <h2>Parts &amp; Accessories Inventory</h2>
+              <button class="btn btn-outline btn-sm" id="btn-reset-part-form">Clear Form</button>
+            </div>
+
+            <form id="part-form">
+              <input type="hidden" id="part-id" />
+              <div class="form-grid">
+                <div>
+                  <label for="part-name">Part / Item Name *</label>
+                  <input id="part-name" type="text" placeholder="e.g., Spark Plug NGK" required />
+                </div>
+                <div>
+                  <label for="part-sku">SKU / Part Number (auto if blank)</label>
+                  <input id="part-sku" type="text" placeholder="e.g., NGK-CPR7EA" />
+                </div>
+                <div>
+                  <label for="part-brand">Brand *</label>
+                  <input id="part-brand" type="text" list="brand-suggestions" placeholder="e.g., Yamaha Genuine" required />
+                  <datalist id="brand-suggestions">
+                    <option value="Yamaha Genuine"></option>
+                    <option value="Honda Genuine"></option>
+                    <option value="NGK"></option>
+                    <option value="Motul"></option>
+                    <option value="RCB / Racing Boy"></option>
+                    <option value="Bando"></option>
+                    <option value="Givi"></option>
+                    <option value="Universal"></option>
+                  </datalist>
+                </div>
+                <div>
+                  <label for="part-category">Category *</label>
+                  <select id="part-category" required></select>
+                </div>
+                <div>
+                  <label for="part-fitment">Compatible Model / Fitment *</label>
+                  <input id="part-fitment" type="text" placeholder="e.g., NMAX, Aerox, Mio i125" required />
+                </div>
+                <div>
+                  <label for="part-price">Unit Price (₱) *</label>
+                  <input id="part-price" type="number" step="0.01" min="0" required />
+                </div>
+                <div>
+                  <label for="part-stock">Stock Quantity *</label>
+                  <input id="part-stock" type="number" step="1" min="0" required />
+                </div>
+              </div>
+              <div class="mt-3 flex gap-2">
+                <button type="submit" class="btn btn-primary" id="btn-save-part">Add Part to Inventory</button>
+                <button type="button" class="btn btn-outline hidden" id="btn-cancel-edit">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card mt-4">
+            <div class="toolbar">
+              <input id="inv-search" type="text" placeholder="Search part name, SKU, brand, or bike model..." />
+              <select id="inv-filter-cat"><option value="">All Categories</option></select>
+              <select id="inv-filter-brand"><option value="">All Brands</option></select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Part Name</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Fitment</th>
+                    <th class="text-right">Price</th>
+                    <th class="text-right">Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inv-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ADMIN ANALYTICS -->
+        <section id="view-analytics" class="view-section hidden">
+          <div class="kpi-grid">
+            <div class="kpi-card green">
+              <div class="kpi-label">Total Revenue</div>
+              <div class="kpi-value" id="kpi-revenue">₱0.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Transactions</div>
+              <div class="kpi-value" id="kpi-tx-count">0</div>
+            </div>
+            <div class="kpi-card orange">
+              <div class="kpi-label">Parts / Items Sold</div>
+              <div class="kpi-value" id="kpi-items-sold">0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <select id="analytics-mode" style="max-width:200px;">
+                <option value="daily">Daily Sales Summary</option>
+                <option value="monthly">Monthly Sales Summary</option>
+                <option value="yearly">Yearly Sales Summary</option>
+                <option value="all">All Time</option>
+              </select>
+              <input id="analytics-date" type="date" style="max-width:190px;" />
+              <input id="analytics-month" type="month" class="hidden" style="max-width:190px;" />
+              <input id="analytics-year" type="number" min="2020" max="2100" class="hidden" style="max-width:130px;" />
+              <button class="btn btn-success btn-sm" id="btn-export-csv">Export CSV</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Receipt #</th>
+                    <th>Date / Time</th>
+                    <th>Cashier</th>
+                    <th>Customer / Bike Note</th>
+                    <th>Items</th>
+                    <th class="text-right">Total</th>
+                    <th class="text-right">Cash</th>
+                    <th class="text-right">Change</th>
+                    <th>Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ADMIN SETTINGS & USERS -->
+        <section id="view-settings" class="view-section hidden">
+          <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+            <div class="card">
+              <h3>Store Profile &amp; Receipt Settings</h3>
+              <form id="settings-form" class="mt-3">
+                <div>
+                  <label for="set-name">Business Name</label>
+                  <input id="set-name" type="text" required />
+                </div>
+                <div class="mt-2">
+                  <label for="set-address">Address</label>
+                  <input id="set-address" type="text" required />
+                </div>
+                <div class="mt-2">
+                  <label for="set-contact">Contact Number</label>
+                  <input id="set-contact" type="text" required />
+                </div>
+                <div class="mt-2">
+                  <label for="set-footer">Receipt Footer Message</label>
+                  <textarea id="set-footer" rows="2"></textarea>
+                </div>
+                <div class="mt-2">
+                  <label for="set-low-stock">Low-Stock Alert Threshold</label>
+                  <input id="set-low-stock" type="number" min="1" required />
+                </div>
+                <button type="submit" class="btn btn-primary mt-3">Save Store Settings</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>User Management (Admin &amp; Cashiers)</h3>
+              <form id="user-form" class="mt-3">
+                <div class="form-grid">
+                  <div>
+                    <label for="user-username">Username</label>
+                    <input id="user-username" type="text" required />
+                  </div>
+                  <div>
+                    <label for="user-password">Password</label>
+                    <input id="user-password" type="password" required />
+                  </div>
+                  <div>
+                    <label for="user-role">Role</label>
+                    <select id="user-role">
+                      <option value="cashier">Cashier</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm mt-3">Add / Update User</button>
+              </form>
+
+              <div class="table-wrap mt-3">
+                <table>
+                  <thead><tr><th>Username</th><th>Role</th><th>Action</th></tr></thead>
+                  <tbody id="users-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <h3>JSON Data Backup &amp; Restore</h3>
+            <p class="text-muted mt-2">Safeguard your inventory, sales history, users, and store settings offline.</p>
+            <div class="flex gap-2 mt-3" style="flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="btn-backup-json">Download JSON Backup</button>
+              <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+                Restore JSON Backup
+                <input id="input-restore-json" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CASHIER POS TERMINAL -->
+        <section id="view-pos" class="view-section hidden">
+          <div class="pos-layout">
+            <!-- Left Panel: Parts Catalog -->
+            <div class="card">
+              <div class="flex" style="justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <h3>Parts &amp; Accessories Catalog</h3>
+                <span class="text-muted" id="pos-stock-count">0 items in stock</span>
+              </div>
+              <input id="pos-search" type="text" class="mt-2" placeholder="Search by Part Name, SKU, Brand, or Motorcycle Model..." />
+              <div class="cat-pills" id="pos-cat-pills"></div>
+              <div class="catalog-grid" id="pos-catalog"></div>
+            </div>
+
+            <!-- Right Panel: Cart & Checkout -->
+            <div class="card cart-panel">
+              <div class="flex" style="justify-content:space-between;">
+                <h3>Active Cart</h3>
+                <button class="btn btn-outline btn-sm" id="btn-clear-cart">Clear</button>
+              </div>
+
+              <div class="cart-items" id="cart-items">
+                <div class="text-muted" style="padding:24px 0;text-align:center;">Cart is empty. Tap a part to add.</div>
+              </div>
+
+              <div class="mt-2">
+                <label for="pos-note">Customer / Motorcycle / Mechanic Note (optional)</label>
+                <input id="pos-note" type="text" placeholder="e.g., Juan / Mio i125 ABC-123" />
+              </div>
+
+              <div class="total-box">
+                <div>
+                  <div style="font-size:9pt;color:#94a3b8;">Subtotal &amp; Net Total Due</div>
+                  <div class="fw-bold">TOTAL</div>
+                </div>
+                <div class="amt" id="cart-total">₱0.00</div>
+              </div>
+
+              <div>
+                <label for="pos-cash">Cash Tendered (₱)</label>
+                <input id="pos-cash" type="number" step="0.01" min="0" placeholder="0.00" />
+              </div>
+
+              <div class="quick-cash">
+                <button type="button" data-cash="exact">Exact</button>
+                <button type="button" data-cash="100">₱100</button>
+                <button type="button" data-cash="200">₱200</button>
+                <button type="button" data-cash="500">₱500</button>
+                <button type="button" data-cash="1000">₱1,000</button>
+              </div>
+
+              <div class="change-box" id="change-box">
+                <span>CHANGE DUE</span>
+                <span id="cart-change">₱0.00</span>
+              </div>
+
+              <button id="btn-complete-sale" class="btn btn-success" style="width:100%;padding:12px;font-size:12pt;" disabled>
+                Complete Sale
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CASHIER MY SHIFT SALES -->
+        <section id="view-my-shift" class="view-section hidden">
+          <div class="card">
+            <h3>My Recent Shift Transactions</h3>
+            <div class="table-wrap mt-3">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Receipt #</th>
+                    <th>Date / Time</th>
+                    <th>Customer / Bike Note</th>
+                    <th>Items</th>
+                    <th class="text-right">Total</th>
+                    <th>Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="shift-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- SALE COMPLETED MODAL -->
+  <div id="sale-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2>✓ Sale Completed</h2>
+      <div class="text-muted">Receipt #<span id="modal-receipt-no"></span></div>
+      <div class="modal-change">
+        <div style="font-size:10pt;font-weight:600;color:var(--text-muted);">CHANGE DUE</div>
+        <div id="modal-change-amt">₱0.00</div>
+      </div>
+      <div class="flex gap-2" style="justify-content:center;">
+        <button id="btn-modal-print" class="btn btn-primary">🖨 Print 58mm Receipt</button>
+        <button id="btn-modal-new" class="btn btn-success">New Transaction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEDICATED 58MM PRINT CONTAINER -->
+  <div id="print-receipt"></div>
+
+  <script>
+    /* =========================================================
+       1. DATA STORE & STATE MANAGEMENT (localStorage)
+       ========================================================= */
+    const STORAGE_KEYS = {
+      inventory: "motoparts_pos_inventory_v1",
+      transactions: "motoparts_pos_transactions_v1",
+      users: "motoparts_pos_users_v1",
+      settings: "motoparts_pos_settings_v1",
+      session: "motoparts_pos_session_v1"
+    };
+
+    const CATEGORIES = [
+      "Engine Parts",
+      "Brakes & Tires",
+      "CVT & Drive Train",
+      "Electrical & Lighting",
+      "Oils & Lubricants",
+      "Exhaust & Suspension",
+      "Body Parts & Fairings",
+      "Helmets & Rider Gear",
+      "Accessories"
+    ];
+
+    const DEFAULT_SETTINGS = {
+      storeName: "MotoParts & Accessories Shop",
+      address: "National Highway, Sanito, Ipil, Zamboanga Sibugay",
+      contact: "+63 917 000 0000",
+      footer: "No return, no exchange without receipt. Ride safe!",
+      lowStockThreshold: 5
+    };
+
+    const DEFAULT_USERS = [
+      { username: "admin", password: "admin123", role: "admin" },
+      { username: "cashier", password: "cashier123", role: "cashier" }
+    ];
+
+    const SEED_INVENTORY = [
+      { id: "p1", sku: "NGK-CPR7EA", name: "Spark Plug NGK CPR7EA-9", brand: "NGK", category: "Engine Parts", fitment: "Mio i125, Click 125/150, Sniper", price: 145, stock: 24 },
+      { id: "p2", sku: "MTL-SCOOT1040", name: "Motul Scooter LE 10W-40 (800ml)", brand: "Motul", category: "Oils & Lubricants", fitment: "NMAX, Aerox, Mio, Click", price: 320, stock: 18 },
+      { id: "p3", sku: "YAM-CVT-M3", name: "Genuine CVT Drive Belt", brand: "Yamaha Genuine", category: "CVT & Drive Train", fitment: "Mio i125 / Mio M3", price: 680, stock: 4 },
+      { id: "p4", sku: "HON-BP-FR", name: "Front Disc Brake Pads", brand: "Honda Genuine", category: "Brakes & Tires", fitment: "Click 125/150, Beat, PCX", price: 290, stock: 12 },
+      { id: "p5", sku: "UNI-LED-H4", name: "Mini Driving Light Dual Color LED", brand: "Universal", category: "Electrical & Lighting", fitment: "Universal Motorcycles", price: 550, stock: 3 },
+      { id: "p6", sku: "RCB-MIR-S2", name: "RCB S2 Side Mirror Pair", brand: "RCB / Racing Boy", category: "Accessories", fitment: "Universal (M10/M8)", price: 790, stock: 8 },
+      { id: "p7", sku: "MTL-CLUBE", name: "Motul C2 Chain Lube Road (150ml)", brand: "Motul", category: "Oils & Lubricants", fitment: "Sniper 150/155, Raider 150, TMX", price: 260, stock: 15 },
+      { id: "p8", sku: "GIV-HLM-M", name: "Full-Face Modular Helmet (Matte Black)", brand: "Givi", category: "Helmets & Rider Gear", fitment: "Universal Rider Gear", price: 2450, stock: 5 },
+      { id: "p9", sku: "YAM-GEAR-100", name: "Yamalube Gear Oil (100ml)", brand: "Yamaha Genuine", category: "Oils & Lubricants", fitment: "NMAX, Aerox, Mio Series", price: 95, stock: 30 },
+      { id: "p10", sku: "UNI-GRIP-BLK", name: "Rubber Handlebar Grip Set", brand: "Universal", category: "Accessories", fitment: "Universal 22mm", price: 180, stock: 14 }
+    ];
+
+    const state = {
+      inventory: [],
+      transactions: [],
+      users: [],
+      settings: { ...DEFAULT_SETTINGS },
+      currentUser: null,
+      cart: [],
+      posCategory: "All",
+      lastCompletedTx: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const fmtPHP = (n) => "₱" + Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function loadStore() {
+      state.inventory = JSON.parse(localStorage.getItem(STORAGE_KEYS.inventory) || "null") || [];
+      if (state.inventory.length === 0) {
+        state.inventory = SEED_INVENTORY;
+        saveKey(STORAGE_KEYS.inventory, state.inventory);
+      }
+      state.transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.transactions) || "[]");
+      state.users = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "null") || DEFAULT_USERS;
+      saveKey(STORAGE_KEYS.users, state.users);
+      state.settings = { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || "{}")) };
+      saveKey(STORAGE_KEYS.settings, state.settings);
+      state.currentUser = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.session) || "null");
+    }
+
+    function saveKey(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    /* =========================================================
+       2. AUTHENTICATION & RBAC
+       ========================================================= */
+    function initAuth() {
+      $("login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const username = $("login-username").value.trim();
+        const password = $("login-password").value;
+        const user = state.users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+        if (!user) {
+          $("login-error").textContent = "Invalid username or password.";
+          $("login-error").classList.remove("hidden");
+          return;
+        }
+        $("login-error").classList.add("hidden");
+        state.currentUser = { username: user.username, role: user.role };
+        sessionStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.currentUser));
+        enterApp();
+      });
+
+      $("btn-logout").addEventListener("click", () => {
+        state.currentUser = null;
+        state.cart = [];
+        sessionStorage.removeItem(STORAGE_KEYS.session);
+        $("app-shell").classList.add("hidden");
+        $("login-screen").classList.remove("hidden");
+        $("login-form").reset();
+      });
+    }
+
+    function enterApp() {
+      $("login-screen").classList.add("hidden");
+      $("app-shell").classList.remove("hidden");
+      $("header-store-name").textContent = state.settings.storeName;
+      $("header-user-name").textContent = state.currentUser.username;
+      $("header-user-role").textContent = state.currentUser.role.toUpperCase();
+
+      const isAdmin = state.currentUser.role === "admin";
+      document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin));
+      document.querySelectorAll(".cashier-only").forEach(el => el.classList.toggle("hidden", isAdmin));
+
+      switchView(isAdmin ? "inventory" : "pos");
+    }
+
+    function switchView(view) {
+      document.querySelectorAll(".view-section").forEach(s => s.classList.add("hidden"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      $("view-" + view).classList.remove("hidden");
+
+      if (view === "inventory") renderInventoryTable();
+      if (view === "analytics") renderAnalytics();
+      if (view === "settings") renderSettingsAndUsers();
+      if (view === "pos") renderPOS();
+      if (view === "my-shift") renderMyShift();
+    }
+
+    /* =========================================================
+       3. ADMIN MODULE (INVENTORY, SETTINGS & USERS)
+       ========================================================= */
+    function initAdminModule() {
+      const catSel = $("part-category");
+      const filterCat = $("inv-filter-cat");
+      CATEGORIES.forEach(c => {
+        catSel.insertAdjacentHTML("beforeend", `<option value="${c}">${c}</option>`);
+        filterCat.insertAdjacentHTML("beforeend", `<option value="${c}">${c}</option>`);
+      });
+
+      $("part-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = $("part-id").value;
+        const name = $("part-name").value.trim();
+        const sku = $("part-sku").value.trim() || `MP-${Date.now().toString().slice(-5)}`;
+        const brand = $("part-brand").value.trim();
+        const category = $("part-category").value;
+        const fitment = $("part-fitment").value.trim();
+        const price = parseFloat($("part-price").value) || 0;
+        const stock = parseInt($("part-stock").value, 10) || 0;
+
+        if (id) {
+          const idx = state.inventory.findIndex(i => i.id === id);
+          if (idx > -1) state.inventory[idx] = { id, sku, name, brand, category, fitment, price, stock };
+        } else {
+          state.inventory.unshift({ id: "p_" + Date.now(), sku, name, brand, category, fitment, price, stock });
+        }
+        saveKey(STORAGE_KEYS.inventory, state.inventory);
+        resetPartForm();
+        renderInventoryTable();
+      });
+
+      $("btn-reset-part-form").addEventListener("click", resetPartForm);
+      $("btn-cancel-edit").addEventListener("click", resetPartForm);
+      $("inv-search").addEventListener("input", renderInventoryTable);
+      $("inv-filter-cat").addEventListener("change", renderInventoryTable);
+      $("inv-filter-brand").addEventListener("change", renderInventoryTable);
+
+      // Settings form
+      $("settings-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.settings = {
+          storeName: $("set-name").value.trim(),
+          address: $("set-address").value.trim(),
+          contact: $("set-contact").value.trim(),
+          footer: $("set-footer").value.trim(),
+          lowStockThreshold: Math.max(1, parseInt($("set-low-stock").value, 10) || 5)
+        };
+        saveKey(STORAGE_KEYS.settings, state.settings);
+        $("header-store-name").textContent = state.settings.storeName;
+        alert("Store settings saved!");
+      });
+
+      // User form
+      $("user-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const username = $("user-username").value.trim();
+        const password = $("user-password").value;
+        const role = $("user-role").value;
+        const existing = state.users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
+        if (existing > -1) {
+          state.users[existing] = { username, password, role };
+        } else {
+          state.users.push({ username, password, role });
+        }
+        saveKey(STORAGE_KEYS.users, state.users);
+        $("user-form").reset();
+        renderUsersTable();
+      });
+
+      // Backup / Restore JSON
+      $("btn-backup-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({
+          inventory: state.inventory,
+          transactions: state.transactions,
+          users: state.users,
+          settings: state.settings
+        }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `motoparts-pos-backup-${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+      });
+
+      $("input-restore-json").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (Array.isArray(data.inventory)) state.inventory = data.inventory;
+            if (Array.isArray(data.transactions)) state.transactions = data.transactions;
+            if (Array.isArray(data.users)) state.users = data.users;
+            if (data.settings) state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+            saveKey(STORAGE_KEYS.inventory, state.inventory);
+            saveKey(STORAGE_KEYS.transactions, state.transactions);
+            saveKey(STORAGE_KEYS.users, state.users);
+            saveKey(STORAGE_KEYS.settings, state.settings);
+            alert("Backup restored successfully!");
+            renderSettingsAndUsers();
+          } catch {
+            alert("Invalid JSON backup file.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+    }
+
+    function resetPartForm() {
+      $("part-form").reset();
+      $("part-id").value = "";
+      $("btn-save-part").textContent = "Add Part to Inventory";
+      $("btn-cancel-edit").classList.add("hidden");
+    }
+
+    function renderInventoryTable() {
+      const q = $("inv-search").value.trim().toLowerCase();
+      const cat = $("inv-filter-cat").value;
+      const brandSel = $("inv-filter-brand");
+      const currentBrand = brandSel.value;
+
+      const brands = [...new Set(state.inventory.map(i => i.brand))].sort();
+      brandSel.innerHTML = `<option value="">All Brands</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join("");
+      brandSel.value = brands.includes(currentBrand) ? currentBrand : "";
+
+      const threshold = state.settings.lowStockThreshold || 5;
+      const filtered = state.inventory.filter(item => {
+        const matchQ = !q || [item.name, item.sku, item.brand, item.fitment].some(v => (v || "").toLowerCase().includes(q));
+        const matchC = !cat || item.category === cat;
+        const matchB = !brandSel.value || item.brand === brandSel.value;
+        return matchQ && matchC && matchB;
+      });
+
+      $("inv-tbody").innerHTML = filtered.length ? filtered.map(item => {
+        const isOut = item.stock <= 0;
+        const isLow = item.stock > 0 && item.stock <= threshold;
+        const rowClass = isOut ? "row-out" : (isLow ? "row-low" : "");
+        const badge = isOut
+          ? `<span class="badge badge-red">Out of Stock</span>`
+          : isLow
+            ? `<span class="badge badge-amber">Low Stock</span>`
+            : `<span class="badge badge-green">In Stock</span>`;
+        return `
+          <tr class="${rowClass}">
+            <td><code>${item.sku}</code></td>
+            <td class="fw-bold">${item.name}</td>
+            <td><span class="badge badge-slate">${item.brand}</span></td>
+            <td>${item.category}</td>
+            <td>${item.fitment}</td>
+            <td class="text-right fw-bold">${fmtPHP(item.price)}</td>
+            <td class="text-right fw-bold">${item.stock}</td>
+            <td>${badge}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="editPart('${item.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePart('${item.id}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="9" class="text-muted" style="text-align:center;padding:24px;">No matching parts found.</td></tr>`;
+    }
+
+    window.editPart = function(id) {
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      $("part-id").value = item.id;
+      $("part-name").value = item.name;
+      $("part-sku").value = item.sku;
+      $("part-brand").value = item.brand;
+      $("part-category").value = item.category;
+      $("part-fitment").value = item.fitment;
+      $("part-price").value = item.price;
+      $("part-stock").value = item.stock;
+      $("btn-save-part").textContent = "Update Part";
+      $("btn-cancel-edit").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deletePart = function(id) {
+      if (!confirm("Delete this part from inventory?")) return;
+      state.inventory = state.inventory.filter(i => i.id !== id);
+      saveKey(STORAGE_KEYS.inventory, state.inventory);
+      renderInventoryTable();
+    };
+
+    function renderSettingsAndUsers() {
+      $("set-name").value = state.settings.storeName;
+      $("set-address").value = state.settings.address;
+      $("set-contact").value = state.settings.contact;
+      $("set-footer").value = state.settings.footer;
+      $("set-low-stock").value = state.settings.lowStockThreshold;
+      renderUsersTable();
+    }
+
+    function renderUsersTable() {
+      $("users-tbody").innerHTML = state.users.map(u => `
+        <tr>
+          <td class="fw-bold">${u.username}</td>
+          <td><span class="badge ${u.role === "admin" ? "badge-blue" : "badge-slate"}">${u.role.toUpperCase()}</span></td>
+          <td>
+            ${u.username === "admin" ? `<span class="text-muted">Protected</span>` :
+              `<button class="btn btn-danger btn-sm" onclick="removeUser('${u.username}')">Remove</button>`}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.removeUser = function(username) {
+      if (!confirm(`Remove user "${username}"?`)) return;
+      state.users = state.users.filter(u => u.username !== username);
+      saveKey(STORAGE_KEYS.users, state.users);
+      renderUsersTable();
+    };
+
+    /* =========================================================
+       4. CASHIER POS MODULE
+       ========================================================= */
+    function initPOSModule() {
+      $("pos-search").addEventListener("input", renderPOSCatalog);
+      $("btn-clear-cart").addEventListener("click", () => {
+        state.cart = [];
+        $("pos-cash").value = "";
+        renderCart();
+      });
+      $("pos-cash").addEventListener("input", updatePaymentUI);
+
+      document.querySelectorAll(".quick-cash button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.cash;
+          const total = getCartTotal();
+          $("pos-cash").value = val === "exact" ? total.toFixed(2) : Number(val).toFixed(2);
+          updatePaymentUI();
+        });
+      });
+
+      $("btn-complete-sale").addEventListener("click", completeSale);
+      $("btn-modal-print").addEventListener("click", () => {
+        if (state.lastCompletedTx) printReceipt(state.lastCompletedTx);
+      });
+      $("btn-modal-new").addEventListener("click", () => {
+        $("sale-modal").classList.add("hidden");
+        renderPOS();
+      });
+    }
+
+    function renderPOS() {
+      const pills = ["All", ...CATEGORIES];
+      $("pos-cat-pills").innerHTML = pills.map(c =>
+        `<button class="pill ${state.posCategory === c ? "active" : ""}" onclick="setPosCategory('${c.replace(/'/g, "\\'")}')">${c}</button>`
+      ).join("");
+      renderPOSCatalog();
+      renderCart();
+    }
+
+    window.setPosCategory = function(cat) {
+      state.posCategory = cat;
+      renderPOS();
+    };
+
+    function renderPOSCatalog() {
+      const q = $("pos-search").value.trim().toLowerCase();
+      const inStock = state.inventory.filter(i => i.stock > 0);
+      $("pos-stock-count").textContent = `${inStock.length} items in stock`;
+
+      const filtered = inStock.filter(i => {
+        const matchC = state.posCategory === "All" || i.category === state.posCategory;
+        const matchQ = !q || [i.name, i.sku, i.brand, i.fitment].some(v => (v || "").toLowerCase().includes(q));
+        return matchC && matchQ;
+      });
+
+      $("pos-catalog").innerHTML = filtered.length ? filtered.map(i => `
+        <div class="part-card" onclick="addToCart('${i.id}')">
+          <div class="flex" style="justify-content:space-between;gap:4px;">
+            <span class="badge badge-blue">${i.brand}</span>
+            <span class="badge ${i.stock <= state.settings.lowStockThreshold ? "badge-amber" : "badge-green"}">Qty: ${i.stock}</span>
+          </div>
+          <div class="part-name">${i.name}</div>
+          <div class="part-meta">Fits: ${i.fitment}</div>
+          <div class="part-meta">SKU: ${i.sku}</div>
+          <div class="part-price">${fmtPHP(i.price)}</div>
+        </div>
+      `).join("") : `<div class="text-muted" style="grid-column:1/-1;text-align:center;padding:24px;">No in-stock parts match your search.</div>`;
+    }
+
+    window.addToCart = function(partId) {
+      const part = state.inventory.find(i => i.id === partId);
+      if (!part || part.stock <= 0) return;
+      const existing = state.cart.find(c => c.id === partId);
+      if (existing) {
+        if (existing.qty >= part.stock) {
+          alert(`Only ${part.stock} in stock for ${part.name}.`);
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: part.id, name: part.name, price: part.price, qty: 1 });
+      }
+      renderCart();
+    };
+
+    window.updateCartQty = function(partId, delta) {
+      const item = state.cart.find(c => c.id === partId);
+      const inv = state.inventory.find(i => i.id === partId);
+      if (!item || !inv) return;
+      const next = item.qty + delta;
+      if (next <= 0) {
+        state.cart = state.cart.filter(c => c.id !== partId);
+      } else if (next > inv.stock) {
+        alert(`Maximum available stock is ${inv.stock}.`);
+        return;
+      } else {
+        item.qty = next;
+      }
+      renderCart();
+    };
+
+    function getCartTotal() {
+      return state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+    }
+
+    function renderCart() {
+      const box = $("cart-items");
+      if (!state.cart.length) {
+        box.innerHTML = `<div class="text-muted" style="padding:24px 0;text-align:center;">Cart is empty. Tap a part to add.</div>`;
+      } else {
+        box.innerHTML = state.cart.map(c => `
+          <div class="cart-row">
+            <div style="flex:1;min-width:0;">
+              <div class="fw-bold" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+              <div class="text-muted">${fmtPHP(c.price)} each</div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateCartQty('${c.id}', -1)">-</button>
+              <span class="fw-bold" style="min-width:20px;text-align:center;">${c.qty}</span>
+              <button class="qty-btn" onclick="updateCartQty('${c.id}', 1)">+</button>
+              <button class="btn btn-danger btn-sm" style="padding:3px 7px;" onclick="updateCartQty('${c.id}', -9999)">×</button>
+            </div>
+          </div>
+        `).join("");
+      }
+      $("cart-total").textContent = fmtPHP(getCartTotal());
+      updatePaymentUI();
+    }
+
+    function updatePaymentUI() {
+      const total = getCartTotal();
+      const cash = parseFloat($("pos-cash").value) || 0;
+      const change = cash - total;
+      const box = $("change-box");
+      if (total > 0 && cash < total) {
+        box.classList.add("short");
+        $("cart-change").textContent = `Short ${fmtPHP(total - cash)}`;
+      } else {
+        box.classList.remove("short");
+        $("cart-change").textContent = fmtPHP(Math.max(0, change));
+      }
+      $("btn-complete-sale").disabled = !(total > 0 && cash >= total);
+    }
+
+    function completeSale() {
+      const total = getCartTotal();
+      const cash = parseFloat($("pos-cash").value) || 0;
+      if (total <= 0 || cash < total) return;
+
+      // Deduct inventory stock
+      state.cart.forEach(c => {
+        const inv = state.inventory.find(i => i.id === c.id);
+        if (inv) inv.stock = Math.max(0, inv.stock - c.qty);
+      });
+      saveKey(STORAGE_KEYS.inventory, state.inventory);
+
+      const tx = {
+        receiptNo: "OR-" + Date.now().toString().slice(-6),
+        timestamp: new Date().toISOString(),
+        cashier: state.currentUser.username,
+        note: $("pos-note").value.trim(),
+        items: state.cart.map(c => ({ ...c })),
+        total,
+        cashTendered: cash,
+        change: cash - total
+      };
+      state.transactions.unshift(tx);
+      saveKey(STORAGE_KEYS.transactions, state.transactions);
+      state.lastCompletedTx = tx;
+
+      // Reset cart
+      state.cart = [];
+      $("pos-note").value = "";
+      $("pos-cash").value = "";
+
+      $("modal-receipt-no").textContent = tx.receiptNo;
+      $("modal-change-amt").textContent = fmtPHP(tx.change);
+      $("sale-modal").classList.remove("hidden");
+    }
+
+    /* =========================================================
+       5. ANALYTICS & REPORTING MODULE
+       ========================================================= */
+    function initAnalyticsModule() {
+      const today = new Date();
+      $("analytics-date").value = today.toISOString().slice(0, 10);
+      $("analytics-month").value = today.toISOString().slice(0, 7);
+      $("analytics-year").value = today.getFullYear();
+
+      $("analytics-mode").addEventListener("change", () => {
+        const mode = $("analytics-mode").value;
+        $("analytics-date").classList.toggle("hidden", mode !== "daily");
+        $("analytics-month").classList.toggle("hidden", mode !== "monthly");
+        $("analytics-year").classList.toggle("hidden", mode !== "yearly");
+        renderAnalytics();
+      });
+
+      ["analytics-date", "analytics-month", "analytics-year"].forEach(id =>
+        $(id).addEventListener("change", renderAnalytics)
+      );
+
+      $("btn-export-csv").addEventListener("click", exportAnalyticsCSV);
+    }
+
+    function getFilteredTransactions() {
+      const mode = $("analytics-mode").value;
+      const d = $("analytics-date").value;
+      const m = $("analytics-month").value;
+      const y = String($("analytics-year").value);
+
+      return state.transactions.filter(tx => {
+        const iso = tx.timestamp;
+        if (mode === "daily") return iso.slice(0, 10) === d;
+        if (mode === "monthly") return iso.slice(0, 7) === m;
+        if (mode === "yearly") return iso.slice(0, 4) === y;
+        return true;
+      });
+    }
+
+    function renderAnalytics() {
+      const rows = getFilteredTransactions();
+      const revenue = rows.reduce((s, t) => s + t.total, 0);
+      const itemsSold = rows.reduce((s, t) => s + t.items.reduce((a, i) => a + i.qty, 0), 0);
+
+      $("kpi-revenue").textContent = fmtPHP(revenue);
+      $("kpi-tx-count").textContent = rows.length;
+      $("kpi-items-sold").textContent = itemsSold;
+
+      $("analytics-tbody").innerHTML = rows.length ? rows.map(tx => `
+        <tr>
+          <td><code>${tx.receiptNo}</code></td>
+          <td>${new Date(tx.timestamp).toLocaleString()}</td>
+          <td>${tx.cashier}</td>
+          <td>${tx.note || "-"}</td>
+          <td>${tx.items.map(i => `${i.qty}x ${i.name}`).join(", ")}</td>
+          <td class="text-right fw-bold">${fmtPHP(tx.total)}</td>
+          <td class="text-right">${fmtPHP(tx.cashTendered)}</td>
+          <td class="text-right">${fmtPHP(tx.change)}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="reprintByReceipt('${tx.receiptNo}')">Reprint</button></td>
+        </tr>
+      `).join("") : `<tr><td colspan="9" class="text-muted" style="text-align:center;padding:24px;">No transactions for the selected period.</td></tr>`;
+    }
+
+    function renderMyShift() {
+      const rows = state.transactions.filter(t => t.cashier === state.currentUser.username).slice(0, 30);
+      $("shift-tbody").innerHTML = rows.length ? rows.map(tx => `
+        <tr>
+          <td><code>${tx.receiptNo}</code></td>
+          <td>${new Date(tx.timestamp).toLocaleString()}</td>
+          <td>${tx.note || "-"}</td>
+          <td>${tx.items.map(i => `${i.qty}x ${i.name}`).join(", ")}</td>
+          <td class="text-right fw-bold">${fmtPHP(tx.total)}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="reprintByReceipt('${tx.receiptNo}')">Reprint</button></td>
+        </tr>
+      `).join("") : `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:24px;">No transactions recorded yet in your shift.</td></tr>`;
+    }
+
+    window.reprintByReceipt = function(receiptNo) {
+      const tx = state.transactions.find(t => t.receiptNo === receiptNo);
+      if (tx) printReceipt(tx);
+    };
+
+    function exportAnalyticsCSV() {
+      const rows = getFilteredTransactions();
+      if (!rows.length) { alert("No records to export."); return; }
+      const header = ["Receipt #", "Date/Time", "Cashier", "Customer/Bike Note", "Items", "Total", "Cash Tendered", "Change"];
+      const lines = rows.map(t => [
+        t.receiptNo,
+        new Date(t.timestamp).toLocaleString(),
+        t.cashier,
+        t.note || "",
+        t.items.map(i => `${i.qty}x ${i.name}`).join(" | "),
+        t.total.toFixed(2),
+        t.cashTendered.toFixed(2),
+        t.change.toFixed(2)
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const csv = [header.join(","), ...lines].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `motoparts-sales-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    /* =========================================================
+       6. 58MM THERMAL RECEIPT PRINT MODULE
+       ========================================================= */
+    function printReceipt(tx) {
+      const s = state.settings;
+      const itemsHtml = tx.items.map(i => `
+        <div class="r-item-name">${i.qty}x ${i.name}</div>
+        <div class="r-row">
+          <span>  @ ${fmtPHP(i.price)}</span>
+          <span class="r-bold">${fmtPHP(i.price * i.qty)}</span>
+        </div>
+      `).join("");
+
+      $("print-receipt").innerHTML = `
+        <div class="r-center r-title">${s.storeName}</div>
+        <div class="r-center">${s.address}</div>
+        <div class="r-center">${s.contact}</div>
+        <div class="r-div"></div>
+        <div class="r-row"><span>Receipt #:</span><span class="r-bold">${tx.receiptNo}</span></div>
+        <div class="r-row"><span>Date:</span><span>${new Date(tx.timestamp).toLocaleString()}</span></div>
+        <div class="r-row"><span>Cashier:</span><span>${tx.cashier}</span></div>
+        ${tx.note ? `<div>Note: ${tx.note}</div>` : ""}
+        <div class="r-div"></div>
+        ${itemsHtml}
+        <div class="r-div"></div>
+        <div class="r-row"><span>Subtotal:</span><span>${fmtPHP(tx.total)}</span></div>
+        <div class="r-row r-bold" style="font-size:11px;"><span>NET TOTAL:</span><span>${fmtPHP(tx.total)}</span></div>
+        <div class="r-row"><span>Cash Tendered:</span><span>${fmtPHP(tx.cashTendered)}</span></div>
+        <div class="r-row r-bold"><span>CHANGE:</span><span>${fmtPHP(tx.change)}</span></div>
+        <div class="r-div"></div>
+        <div class="r-center">${s.footer}</div>
+        <div class="r-center" style="margin-top:8px;">*** THANK YOU ***</div>
+      `;
+      window.print();
+    }
+
+    /* =========================================================
+       7. INITIALIZATION & PWA SERVICE WORKER STUB
+       ========================================================= */
+    function initApp() {
+      loadStore();
+      initAuth();
+      initAdminModule();
+      initPOSModule();
+      initAnalyticsModule();
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      setInterval(() => {
+        $("header-clock").textContent = new Date().toLocaleString() + " • Offline Ready";
+      }, 1000);
+
+      if (state.currentUser) enterApp();
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
