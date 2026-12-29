@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1e293b" />
-  <title>MotoParts POS — Offline Motor Parts & Accessories System</title>
+  <title>Navaja MotoParts — Offline Motor Parts & Accessories System</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e293b'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%232563eb' stroke-width='6' stroke-dasharray='8 5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ea580c'/%3E%3C/svg%3E" />
   <style>
@@ -197,30 +197,45 @@
     }
     .app-body { display: flex; flex: 1; }
     .sidebar {
-      width: 230px;
-      background: var(--bg-sidebar);
-      color: #cbd5e1;
-      padding: 14px 10px;
+      width: 265px;
+      background:
+        linear-gradient(180deg, rgba(15, 23, 42, 0.65) 0%, rgba(15, 23, 42, 0.25) 45%, rgba(15, 23, 42, 0.1) 100%),
+        url("motorparts.jpeg") center / cover no-repeat;
+      color: #f8fafc;
+      padding: 16px 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
     }
     .nav-btn {
       width: 100%;
       text-align: left;
-      background: transparent;
-      color: #cbd5e1;
-      padding: 10px 13px;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
+      padding: 11px 14px;
       border-radius: 8px;
       font-weight: 600;
       display: flex;
       align-items: center;
       gap: 9px;
       font-size: 10.5pt;
+      flex-shrink: 0;
     }
-    .nav-btn:hover { background: var(--bg-sidebar-hover); color: #fff; }
-    .nav-btn.active { background: var(--accent); color: #fff; }
+    .nav-btn:hover {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+    .nav-btn.active {
+      background: rgba(234, 88, 12, 0.92);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+    }
     .main-content { flex: 1; padding: 18px; min-width: 0; }
 
     /* Grids */
@@ -450,7 +465,13 @@
     }
     @media (max-width: 720px) {
       .app-body { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 8px; }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 8px;
+        background: #141e2a;
+      }
       .nav-btn { white-space: nowrap; width: auto; }
     }
   </style>
@@ -465,7 +486,7 @@
       <div class="login-brand">
         <div class="login-logo">MP</div>
         <div>
-          <div style="font-size:15pt;font-weight:800;">MotoParts POS</div>
+          <div style="font-size:15pt;font-weight:800;">Navaja MotoParts POS</div>
           <div class="text-muted">Motor Parts &amp; Accessories System</div>
         </div>
       </div>
@@ -499,7 +520,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <div>
-          <div class="brand-title" id="header-store-name">MotoParts &amp; Accessories Shop</div>
+          <div class="brand-title" id="header-store-name">Navaja MotoParts &amp; Accessories</div>
           <div class="brand-sub" id="header-clock">Offline-First POS</div>
         </div>
       </div>
@@ -867,7 +888,7 @@
     ];
 
     const DEFAULT_SETTINGS = {
-      storeName: "MotoParts & Accessories Shop",
+      storeName: "Navaja MotoParts & Accessories",
       address: "National Highway, Sanito, Ipil, Zamboanga Sibugay",
       contact: "+63 917 000 0000",
       footer: "No return, no exchange without receipt. Ride safe!",
